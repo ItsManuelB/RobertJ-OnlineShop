@@ -11,6 +11,10 @@ import {
   filterCategories,
   summarizeCategories,
 } from "../src/features/categories/utils/category-admin.ts";
+import {
+  cleanCategoryName,
+  isCategoryNameUniqueViolation,
+} from "../src/features/categories/utils/category-name.ts";
 
 const cat = (name, active, productCount) => ({ id: name, name, slug: name.toLowerCase(), active, productCount });
 const list = [cat("Snacks", true, 4), cat("Bags", true, 0), cat("Seasonal", false, 0)];
@@ -34,4 +38,18 @@ test("spec chips: required beats option, unconfigured is skipped, order is fixed
     ["Color required", "Size option"],
   );
   assert.deepEqual(describeCategorySpecs([]), []);
+});
+
+test("category input cleanup matches the database ASCII whitespace contract", () => {
+  assert.equal(cleanCategoryName("  Home   &   Kitchen  "), "Home & Kitchen");
+  assert.equal(cleanCategoryName("\tHome\nKitchen\r\n"), "Home Kitchen");
+  assert.equal(cleanCategoryName("\fHome\vKitchen\f"), "Home Kitchen");
+  assert.equal(cleanCategoryName("\u00a0Home\u00a0"), "\u00a0Home\u00a0");
+});
+
+test("only the named PostgreSQL unique index error is treated as a category-name conflict", () => {
+  assert.equal(isCategoryNameUniqueViolation({ code: "23505", message: "duplicate key categories_normalized_name_key" }), true);
+  assert.equal(isCategoryNameUniqueViolation({ code: "23505", message: "duplicate key categories_slug_key" }), false);
+  assert.equal(isCategoryNameUniqueViolation({ code: "42501", message: "permission denied" }), false);
+  assert.equal(isCategoryNameUniqueViolation(null), false);
 });

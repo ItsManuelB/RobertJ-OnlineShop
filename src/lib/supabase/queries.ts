@@ -54,6 +54,7 @@ import type {
   UpdateCategoryInput,
   UpsertCategoryAttributeInput,
 } from "@/features/categories/schemas/category.schema";
+import { isCategoryNameUniqueViolation } from "@/features/categories/utils/category-name";
 import type { LandingStat } from "@/features/landing/types/landing.types";
 import type {
   GuidedSelectionMatch,
@@ -2418,6 +2419,9 @@ export async function createCategory(input: CreateCategoryInput): Promise<AdminC
     .single();
 
   if (error) {
+    if (isCategoryNameUniqueViolation(error)) {
+      throw new Error("A category with this name already exists. Choose a different name.");
+    }
     throw new Error(mapPostgresError(error, "A category with this name already exists."));
   }
 
@@ -2440,6 +2444,9 @@ export async function updateCategory(input: UpdateCategoryInput): Promise<AdminC
     .single();
 
   if (error) {
+    if (isCategoryNameUniqueViolation(error)) {
+      throw new Error("A category with this name already exists. Choose a different name.");
+    }
     throw new Error(mapPostgresError(error, "Failed to update category."));
   }
 
