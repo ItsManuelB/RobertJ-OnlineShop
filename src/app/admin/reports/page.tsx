@@ -121,6 +121,7 @@ export default async function AdminReportsPage({ searchParams }: AdminReportsPag
     to,
     ...(shopId ? { shopId } : {}),
     ...(interval !== "auto" ? { interval } : {}),
+    ...(sort !== "units" ? { topSort: sort } : {}),
   }).toString();
   const intervalHrefs: Record<TrendIntervalChoice, string> = {
     auto: hrefWith({ interval: null }),

@@ -95,6 +95,7 @@ import type {
   Order,
   OrderListParams,
   OrderShipment,
+  OrderDeliveryProof,
   OrderSummary,
   ShippingAddress,
 } from "@/features/orders/types/order.types";
@@ -4307,6 +4308,43 @@ export async function getOrderShipment(
   return toOrderShipment(data);
 }
 
+/** Load the immutable recipient/time proof for an order, if one has been recorded. */
+export async function getOrderDeliveryProof(orderId: string): Promise<OrderDeliveryProof | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(DATABASE_TABLES.ORDER_DELIVERY_PROOFS)
+    .select("order_id, recipient_name, recorded_by, recorded_at")
+    .eq("order_id", orderId)
+    .maybeSingle();
+  if (error) throw queryError("Failed to load delivery proof", error);
+  if (!data) return null;
+  return {
+    orderId: data.order_id,
+    recipientName: data.recipient_name,
+    recordedBy: data.recorded_by,
+    recordedAt: data.recorded_at,
+  };
+}
+
+/** Seller/shop manager/admin-only write enforced again in the database RPC. */
+export async function recordOrderDeliveryProof(
+  orderId: string,
+  recipientName: string,
+): Promise<OrderDeliveryProof> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("record_order_delivery_proof", {
+    p_order_id: orderId,
+    p_recipient_name: recipientName,
+  });
+  if (error) throw queryError("Failed to record delivery proof", error);
+  return {
+    orderId: data.order_id,
+    recipientName: data.recipient_name,
+    recordedBy: data.recorded_by,
+    recordedAt: data.recorded_at,
+  };
+}
+
 // Contact Seller — one shared buyer<->shop conversation per order.
 const ORDER_MESSAGE_COLUMNS = `
   id, order_id, sender_id, sender_role, body, created_at,
@@ -8384,7 +8422,12 @@ export async function listDashboardInventoryPage(
     query = query.eq("stock_status", "in_stock");
   }
 
-  query = query.order("updated_at", { ascending: false });
+  // `updated_at` is not unique; when many rows share a timestamp, offset
+  // pagination can return the same inventory row on adjacent pages. Keep the
+  // existing newest-first order and use the row's unique ID as a tie-breaker.
+  query = query
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: true });
 
   const { from, to } = toRange(params);
   const { data, error, count } = await query.range(from, to);

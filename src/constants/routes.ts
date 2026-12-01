@@ -69,6 +69,7 @@ export const ROUTES = {
   sellerShop: "/seller/shop",
   sellerSettings: "/seller/settings",
   sellerProducts: "/seller/products",
+  sellerPriceList: "/seller/price-list",
   sellerProductNew: "/seller/products/new",
   sellerProductEdit: (id: string) => `/seller/products/${id}`,
   sellerInventory: "/seller/inventory",

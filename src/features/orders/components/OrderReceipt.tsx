@@ -6,7 +6,7 @@ export interface OrderReceiptProps {
   order: Order;
   /** Resolved shop/seller display name, or null — mirrors ShippingLabel's own fallback. */
   shopName: string | null;
-  /** `paymentMethodLabel(activePayment)` — "Cash on Delivery" / "Paid via GCash" / etc. */
+  /** Resolved from the order's recorded method plus any payment record. */
   paymentLabel: string;
 }
 

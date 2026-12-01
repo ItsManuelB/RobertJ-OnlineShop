@@ -21,6 +21,7 @@ import {
   confirmOrderReceivedSchema,
   dashboardOrderExportFiltersSchema,
   recordShipmentSchema,
+  recordDeliveryProofSchema,
   respondToCancellationSchema,
   retryOrderRefundSchema,
   scanOrderNumberSchema,
@@ -234,6 +235,24 @@ export async function confirmOrderReceivedAction(orderId: string): Promise<Actio
     return fail(
       error instanceof Error ? error.message : "Could not confirm receipt of this order.",
     );
+  }
+}
+
+/** Records an immutable seller/Admin POD acknowledgment for a delivered order. */
+export async function recordOrderDeliveryProofAction(
+  orderId: string,
+  recipientName: string,
+): Promise<ActionResult<null>> {
+  const parsed = recordDeliveryProofSchema.safeParse({ orderId, recipientName });
+  if (!parsed.success) return fromZodError(parsed.error);
+  try {
+    const user = await queries.requireRole(DASHBOARD_ROLES);
+    await queries.requireRateLimit(`recordDeliveryProof:${user.id}`, 10, 60);
+    await queries.recordOrderDeliveryProof(parsed.data.orderId, parsed.data.recipientName);
+    await revalidateOrderSurfaces(parsed.data.orderId);
+    return ok(null);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Could not record delivery proof.");
   }
 }
 

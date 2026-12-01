@@ -772,6 +772,45 @@ export type Database = {
           },
         ]
       }
+      order_delivery_proofs: {
+        Row: {
+          id: string
+          order_id: string
+          recipient_name: string
+          recorded_by: string | null
+          recorded_at: string
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          recipient_name: string
+          recorded_by: string | null
+          recorded_at?: string
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          recipient_name?: string
+          recorded_by?: string | null
+          recorded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_delivery_proofs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_delivery_proofs_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           buyer_confirmed_received_at: string | null
@@ -3185,6 +3224,19 @@ export type Database = {
           to: "order_shipments"
           isOneToOne: true
           isSetofReturn: false
+        }
+      }
+      record_order_delivery_proof: {
+        Args: {
+          p_order_id: string
+          p_recipient_name: string
+        }
+        Returns: {
+          id: string
+          order_id: string
+          recipient_name: string
+          recorded_by: string | null
+          recorded_at: string
         }
       }
       record_return_item_condition: {

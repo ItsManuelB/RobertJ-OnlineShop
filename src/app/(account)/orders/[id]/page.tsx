@@ -11,6 +11,7 @@ import { CancelOrderButton } from "@/features/orders/components/CancelOrderButto
 import { OrderCancellationSection } from "@/features/orders/components/OrderCancellationSection";
 import { DeliveryResolutionChoice } from "@/features/orders/components/DeliveryResolutionChoice";
 import { OrderActivityTimeline } from "@/features/orders/components/OrderActivityTimeline";
+import { DeliveryProofCard } from "@/features/orders/components/DeliveryProofCard";
 import { OrderHeader } from "@/features/orders/components/OrderHeader";
 import { OrderItemsList } from "@/features/orders/components/OrderItemsList";
 import { OrderSummary } from "@/features/orders/components/OrderSummary";
@@ -30,6 +31,7 @@ import {
   getBuyerOrder,
   getOrderIdsForCheckoutGroup,
   getOrderShipment,
+  getOrderDeliveryProof,
   getReturnEvidenceSignedUrl,
   getCancellationRefundForOrder,
   getCancellationRequestForOrder,
@@ -201,6 +203,9 @@ export default async function OrderDetailPage({
   const shipment = showTracking
     ? await getOrderShipment(order.id).catch(() => null)
     : null;
+  const deliveryProof = order.status === ORDER_STATUS.delivered
+    ? await getOrderDeliveryProof(order.id).catch(() => null)
+    : null;
 
   // Contact Seller — opens the global messages inbox focused on this order's
   // buyer<->shop conversation. Only when there is a seller to reach. The
@@ -290,6 +295,13 @@ export default async function OrderDetailPage({
         </div>
         <div className="lg:col-span-2">
           <OrderActivityTimeline order={order} shipment={shipment} />
+          <div className="mt-4">
+            <DeliveryProofCard
+              orderId={order.id}
+              delivered={order.status === ORDER_STATUS.delivered}
+              proof={deliveryProof}
+            />
+          </div>
         </div>
       </section>
 
@@ -389,7 +401,7 @@ export default async function OrderDetailPage({
             <p className="mt-3 border-t border-rj-gray-100 pt-3 text-xs text-rj-gray-600">
               Payment method:{" "}
               <span className="font-semibold text-rj-black">
-                {paymentMethodLabel(activePayment)}
+                {paymentMethodLabel(order.paymentMethod, activePayment)}
               </span>
             </p>
           </section>

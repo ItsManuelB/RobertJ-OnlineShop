@@ -10,15 +10,20 @@ import { PaginationControls } from "@/features/products/components/PaginationCon
 export async function AdminProductPriceList({
   shops,
   params,
+  owner = null,
+  isAdmin = true,
 }: {
   shops: Shop[];
   params: DashboardProductListParams;
+  /** Null for Admin; seller pages pass their current owner scope. */
+  owner?: { sellerId: string; shopId: string | null } | null;
+  isAdmin?: boolean;
 }) {
   let products: Awaited<ReturnType<typeof listDashboardProductsPage>>;
   let variants: ProductVariant[];
   try {
     [products, variants] = await Promise.all([
-      listDashboardProductsPage(null, params),
+      listDashboardProductsPage(owner, params),
       listDashboardProductVariants(),
     ]);
   } catch {
@@ -51,7 +56,7 @@ export async function AdminProductPriceList({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <OrderShopFilter shops={shops.map(({ id, name }) => ({ id, name }))} />
+        {isAdmin ? <OrderShopFilter shops={shops.map(({ id, name }) => ({ id, name }))} /> : null}
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {products.total} product{products.total === 1 ? "" : "s"}
         </p>
@@ -60,7 +65,13 @@ export async function AdminProductPriceList({
         <EmptyState title="No products found" description="There are no products in this price list." />
       ) : (
         <div className="flex flex-col gap-6">
-          {selectedShop ? (
+          {!isAdmin ? (
+            <PriceGroup
+              title="Your shop"
+              products={products.items}
+              variantsByProduct={variantsByProduct}
+            />
+          ) : selectedShop ? (
             <PriceGroup title={selectedShop} products={products.items} variantsByProduct={variantsByProduct} />
           ) : (
             <>

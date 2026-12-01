@@ -9,6 +9,7 @@ import { paymentMethodLabel } from "@/features/orders/utils/payment-method-label
 import {
   getActivePaymentForOrder,
   getBuyerOrder,
+  getOrderShipment,
   getShopMembershipBySellerIds,
   requireSessionUser,
 } from "@/lib/supabase/queries";
@@ -50,6 +51,7 @@ export default async function OrderInvoicePage({ params }: OrderInvoicePageProps
     (order.sellerRole === USER_ROLES.seller ? order.sellerName : null);
 
   const activePayment = await getActivePaymentForOrder(order.id).catch(() => null);
+  const shipment = await getOrderShipment(order.id).catch(() => null);
 
   return (
     <div className="flex flex-col items-center gap-6 p-5 lg:p-7">
@@ -62,8 +64,9 @@ export default async function OrderInvoicePage({ params }: OrderInvoicePageProps
         <OrderInvoice
           order={order}
           shopName={shopName}
-          paymentLabel={paymentMethodLabel(activePayment)}
+          paymentLabel={paymentMethodLabel(order.paymentMethod, activePayment)}
           paymentStatusLabel={PAYMENT_STATUS_LABELS[order.paymentStatus]}
+          shipment={shipment}
         />
       </div>
     </div>

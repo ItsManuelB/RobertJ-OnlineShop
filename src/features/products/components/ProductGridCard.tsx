@@ -26,6 +26,8 @@ export interface ProductGridCardProps {
   product: Product;
   /** Pre-rendered by the parent's `stockCell(product, hasVariants)` — same badge as the table/mobile views, not reimplemented here. */
   stock: ReactNode;
+  /** Assigned shop name, provided only in the Admin all-shops view. */
+  shopName?: string | null;
   selected: boolean;
   isAdmin: boolean;
   inventoryHref: string;
@@ -63,6 +65,7 @@ export interface ProductGridCardProps {
 export function ProductGridCard({
   product,
   stock,
+  shopName,
   selected,
   isAdmin,
   inventoryHref,
@@ -210,6 +213,7 @@ export function ProductGridCard({
 
         <p className="text-sm font-medium text-foreground">{formatCurrency(product.priceCents, product.currency)}</p>
         <p className="text-xs text-muted-foreground">{product.categoryName ?? "No category"}</p>
+        {isAdmin && shopName ? <p className="text-xs text-muted-foreground">Shop: {shopName}</p> : null}
 
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
           {stock}

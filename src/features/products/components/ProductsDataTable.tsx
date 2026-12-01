@@ -40,6 +40,8 @@ export interface ProductsDataTableProps {
   categories: Category[];
   /** Populated only for an admin (from `listShops()`); empty for a seller. */
   shops: Shop[];
+  /** The selected shop filter; null means the Admin is viewing all shops. */
+  filterShopId: string | null;
   isAdmin: boolean;
   /** Every variant visible to the caller — filtered per row below, no N+1. */
   variants: ProductVariant[];
@@ -106,6 +108,7 @@ export function ProductsDataTable({
   products,
   categories,
   shops,
+  filterShopId,
   isAdmin,
   variants,
   variantStock,
@@ -128,6 +131,8 @@ export function ProductsDataTable({
   const archiveTriggerRef = useRef<HTMLButtonElement>(null);
 
   const router = useRouter();
+  const shopNamesById = new Map(shops.map((shop) => [shop.id, shop.name]));
+  const showShopNames = isAdmin && filterShopId === null;
   /** Editing is a full page (the same editor the Add product page uses), not a drawer. */
   const editHref = (id: string) => (isAdmin ? ROUTES.adminProductEdit(id) : ROUTES.sellerProductEdit(id));
   const inventoryHref = isAdmin ? ROUTES.adminInventory : ROUTES.sellerInventory;
@@ -360,6 +365,7 @@ export function ProductsDataTable({
                 key={product.id}
                 product={product}
                 stock={stockCell(product, productVariants, variantStock, inventoryThresholds)}
+                shopName={showShopNames && product.shopId ? shopNamesById.get(product.shopId) ?? "Shop unavailable" : null}
                 selected={selected.has(product.id)}
                 isAdmin={isAdmin}
                 inventoryHref={inventoryHref}
@@ -423,6 +429,7 @@ export function ProductsDataTable({
             {products.map((product) => {
               const productVariants = variants.filter((v) => v.productId === product.id);
               const cover = getCoverImage(product);
+              const shopName = product.shopId ? shopNamesById.get(product.shopId) ?? "Shop unavailable" : null;
               return (
                 <Fragment key={product.id}>
                   <tr className={cn("border-b border-border last:border-0", selected.has(product.id) && "bg-primary/5")}>
@@ -452,6 +459,9 @@ export function ProductsDataTable({
                           <p className="text-xs text-muted-foreground">
                             {product.categoryName ?? "No category"} · {PRODUCT_CONDITION_LABELS[product.condition]}
                           </p>
+                          {showShopNames && shopName ? (
+                            <p className="text-xs text-muted-foreground">Shop: {shopName}</p>
+                          ) : null}
                           {product.shopId === null ? <Badge tone="warning">Unassigned</Badge> : null}
                         </div>
                       </div>
@@ -611,6 +621,7 @@ export function ProductsDataTable({
         {products.map((product) => {
           const productVariants = variants.filter((v) => v.productId === product.id);
           const cover = getCoverImage(product);
+          const shopName = product.shopId ? shopNamesById.get(product.shopId) ?? "Shop unavailable" : null;
           return (
             <Card key={product.id} className={cn(selected.has(product.id) && "ring-2 ring-primary")}>
               <CardContent className="flex flex-col gap-3 p-4">
@@ -633,6 +644,9 @@ export function ProductsDataTable({
                     <p className="text-xs text-muted-foreground">
                       {product.categoryName ?? "No category"} · {formatCurrency(product.priceCents, product.currency)}
                     </p>
+                    {showShopNames && shopName ? (
+                      <p className="mt-1 text-xs text-muted-foreground">Shop: {shopName}</p>
+                    ) : null}
                     <div className="mt-2 flex flex-wrap gap-2">
                       <ProductStatusBadge status={product.status} />
                       {stockCell(product, productVariants, variantStock, inventoryThresholds)}

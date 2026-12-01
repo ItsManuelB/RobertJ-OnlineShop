@@ -5,6 +5,7 @@ import { PrintLabelButton } from "@/features/orders/components/PrintLabelButton"
 import { getOrderStatusLabel } from "@/features/orders/constants/order.constants";
 import { PAYMENT_SOURCE_LABELS } from "@/features/payments/lib/payment-source";
 import { REPORT_GRANULARITIES, TOP_PRODUCTS_LIMIT } from "@/features/reports/constants/report.constants";
+import { SELLER_TOP_PRODUCTS_LIMIT } from "@/features/seller/constants/fulfilment";
 import type { ReportGranularity } from "@/features/reports/types/report.types";
 import { fillTrendGaps, getPreviousPeriod, parseReportFilters } from "@/features/reports/utils/report-range";
 import { pickGranularity } from "@/features/seller/components/SellerSalesTrend";
@@ -17,6 +18,7 @@ import {
   getRevenueByCategory,
   getShopById,
   getSalesSummary,
+  getSalesByShop,
   getSalesTimeseries,
   getTopProducts,
   requireSessionUser,
@@ -27,6 +29,7 @@ import { formatCurrency } from "@/lib/utils/currency";
 const TH = "border-b border-border py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground";
 const TD = "border-b border-border py-1.5 tabular-nums";
 const RIGHT = "text-right";
+const SALES_SORT_POOL = 50;
 
 /** One failed read leaves its section with a note instead of failing the whole document. */
 async function settle<T>(read: Promise<T>): Promise<T | null> {
@@ -103,7 +106,15 @@ export async function SellerReportPrintView({ params, audience }: SellerReportPr
     : pickGranularity(from, to);
   const filters = { ...parsed, granularity };
   const previous = getPreviousPeriod(from, to);
-  const backHref = `${reportsRoute}?from=${from}&to=${to}`;
+  const rawTopSort = Array.isArray(params.topSort) ? params.topSort[0] : params.topSort;
+  const topSort = rawTopSort === "sales" ? "sales" : "units";
+  const backQuery = new URLSearchParams({ from, to });
+  if (isAdmin && shopId) backQuery.set("shopId", shopId);
+  if (rawInterval && REPORT_GRANULARITIES.includes(rawInterval as ReportGranularity)) {
+    backQuery.set("interval", rawInterval);
+  }
+  if (topSort === "sales") backQuery.set("topSort", topSort);
+  const backHref = `${reportsRoute}?${backQuery.toString()}`;
 
   if (!isAdmin && !shopId) {
     return (
@@ -116,7 +127,7 @@ export async function SellerReportPrintView({ params, audience }: SellerReportPr
     );
   }
 
-  const [summary, prior, pipeline, series, sources, statuses, categories, topProducts, restock] = await Promise.all([
+  const [summary, prior, pipeline, series, sources, statuses, categories, topProductPool, restock, shops, priorShops] = await Promise.all([
     settle(getSalesSummary(from, to, shopId)),
     settle(getSalesSummary(previous.from, previous.to, shopId)),
     settle(getRefundPipeline({ from, to }, shopId)),
@@ -124,9 +135,21 @@ export async function SellerReportPrintView({ params, audience }: SellerReportPr
     settle(getPaymentSourceSummary(from, to, shopId)),
     settle(getOrderStatusBreakdown(from, to, shopId)),
     settle(getRevenueByCategory(from, to, shopId)),
-    settle(getTopProducts(from, to, TOP_PRODUCTS_LIMIT, shopId)),
+    settle(getTopProducts(from, to, topSort === "sales" ? SALES_SORT_POOL : SELLER_TOP_PRODUCTS_LIMIT, shopId)),
     settle(getRestockPriorityReport(from, to, 5, owner)),
+    isAdmin ? settle(getSalesByShop(from, to)) : Promise.resolve(null),
+    isAdmin ? settle(getSalesByShop(previous.from, previous.to)) : Promise.resolve(null),
   ]);
+
+  const topProducts = topProductPool
+    ? topSort === "sales"
+      ? [...topProductPool]
+          .sort((a, b) => b.revenueCents - a.revenueCents || b.unitsSold - a.unitsSold)
+          .slice(0, SELLER_TOP_PRODUCTS_LIMIT)
+      : topProductPool.slice(0, TOP_PRODUCTS_LIMIT)
+    : null;
+  const previousShopNet = new Map((priorShops ?? []).map((row) => [row.shopId, row.revenueCents]));
+  const previousShopTotal = priorShops?.reduce((sum, row) => sum + row.revenueCents, 0);
 
   const trend = series ? fillTrendGaps(series, filters) : null;
   const categoryItems = categories ? categories.reduce((sum, row) => sum + row.revenueCents, 0) : 0;
@@ -239,6 +262,62 @@ export async function SellerReportPrintView({ params, audience }: SellerReportPr
               <Unavailable />
             )}
           </Section>
+
+          {isAdmin ? (
+            <Section title="Sales by shop (all shops)">
+              {shops ? (
+                shops.length > 0 ? (
+                  <table className="w-full">
+                    <thead>
+                      <tr>
+                        <th scope="col" className={TH}>Shop</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Net sales</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Net change</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Gross</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Refunds</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Orders</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Paid</th>
+                        <th scope="col" className={`${TH} ${RIGHT}`}>Units</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shops.map((row) => (
+                        <tr key={row.shopId ?? "unassigned"}>
+                          <td className={TD}>{row.shopName}</td>
+                          <td className={`${TD} ${RIGHT}`}>{formatCurrency(row.revenueCents)}</td>
+                          <td className={`${TD} ${RIGHT} text-muted-foreground`}>{change(row.revenueCents, previousShopNet.get(row.shopId))}</td>
+                          <td className={`${TD} ${RIGHT}`}>{formatCurrency(row.grossRevenueCents)}</td>
+                          <td className={`${TD} ${RIGHT}`}>{formatCurrency(row.refundsCents)}</td>
+                          <td className={`${TD} ${RIGHT}`}>{row.totalOrders}</td>
+                          <td className={`${TD} ${RIGHT}`}>{row.paidOrders}</td>
+                          <td className={`${TD} ${RIGHT}`}>{row.unitsSold}</td>
+                        </tr>
+                      ))}
+                      <tr className="font-semibold">
+                        <td className={TD}>All shops</td>
+                        <td className={`${TD} ${RIGHT}`}>{formatCurrency(shops.reduce((sum, row) => sum + row.revenueCents, 0))}</td>
+                        <td className={`${TD} ${RIGHT} text-muted-foreground`}>{change(shops.reduce((sum, row) => sum + row.revenueCents, 0), previousShopTotal)}</td>
+                        <td className={`${TD} ${RIGHT}`}>{formatCurrency(shops.reduce((sum, row) => sum + row.grossRevenueCents, 0))}</td>
+                        <td className={`${TD} ${RIGHT}`}>{formatCurrency(shops.reduce((sum, row) => sum + row.refundsCents, 0))}</td>
+                        <td className={`${TD} ${RIGHT}`}>{shops.reduce((sum, row) => sum + row.totalOrders, 0)}</td>
+                        <td className={`${TD} ${RIGHT}`}>{shops.reduce((sum, row) => sum + row.paidOrders, 0)}</td>
+                        <td className={`${TD} ${RIGHT}`}>{shops.reduce((sum, row) => sum + row.unitsSold, 0)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                ) : (
+                  <Nothing>No shops have reportable sales in this period.</Nothing>
+                )
+              ) : (
+                <Unavailable />
+              )}
+              {shops && priorShops ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Net sales by shop are compared with the previous equal period. The unassigned row includes orders that are not linked to a shop.
+                </p>
+              ) : null}
+            </Section>
+          ) : null}
 
           <Section title={`Sales over time (${intervalWord})`}>
             {trend ? (
@@ -365,7 +444,7 @@ export async function SellerReportPrintView({ params, audience }: SellerReportPr
             )}
           </Section>
 
-          <Section title="Top products (paid orders, before refunds)">
+          <Section title={`Top products ranked by ${topSort} (paid orders, before refunds)`}>
             {topProducts ? (
               topProducts.length > 0 ? (
                 <table className="w-full">

@@ -106,6 +106,12 @@ export const confirmOrderReceivedSchema = z.object({
   orderId: uuidSchema,
 });
 
+/** Seller/Admin-reported recipient, with the capture time stamped by Postgres. */
+export const recordDeliveryProofSchema = z.object({
+  orderId: uuidSchema,
+  recipientName: z.string().trim().min(1, "Enter the recipient's name.").max(120, "Recipient name must be 120 characters or fewer."),
+});
+
 /**
  * Payload for a seller/admin advancing (or cancelling) an order from the
  * dashboard. `reason` is required specifically when `newStatus` is
