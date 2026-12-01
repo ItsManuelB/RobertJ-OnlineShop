@@ -44,7 +44,7 @@ export function ReceiveReturnPanel({ returnId }: ReceiveReturnPanelProps) {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={noteId} className="text-xs font-semibold text-foreground">
-          Inspection note (optional)
+          Inspection note{condition === "not_sellable" ? " (required)" : " (optional)"}
         </label>
         <input
           id={noteId}
@@ -66,6 +66,7 @@ export function ReceiveReturnPanel({ returnId }: ReceiveReturnPanelProps) {
               ? "The returned quantity goes back into your inventory now, and the admin is asked to confirm the refund."
               : "Stock is not restored. The admin is asked to review the item and confirm or reject the refund."
           }
+          confirmDisabled={condition === "not_sellable" && note.trim().length === 0}
           tone="neutral"
           confirmVariant={condition === "sellable" ? "primary" : "danger"}
           confirmLabel={condition === "sellable" ? "Yes, received — restock" : "Yes, received — don't restock"}

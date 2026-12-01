@@ -75,11 +75,28 @@ export const decideReturnSchema = z.object({
 });
 
 /** Payload for the seller/admin's post-refund "is this item sellable?" step. */
-export const recordReturnItemConditionSchema = z.object({
+const returnConditionFields = {
   returnId: uuidSchema,
   condition: z.enum(["sellable", "not_sellable"]),
   note: z.string().trim().max(500, "Note is too long.").optional(),
-});
+};
+
+function requireUnsellableInspectionNote<T extends { condition: "sellable" | "not_sellable"; note?: string }>(
+  data: T,
+  ctx: z.RefinementCtx,
+) {
+  if (data.condition === "not_sellable" && !data.note) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["note"],
+      message: "Add an inspection note for an item marked not sellable.",
+    });
+  }
+}
+
+export const recordReturnItemConditionSchema = z
+  .object(returnConditionFields)
+  .superRefine(requireUnsellableInspectionNote);
 
 /** Courier + tracking, shared by every manual shipment capture — mirrors `ShipmentCaptureForm`'s shape exactly. */
 const courierTrackingFields = {
@@ -113,11 +130,9 @@ export const confirmReplacementReceivedSchema = z.object({
 });
 
 /** Payload for the seller's "I received the returned item" step — only legal once the buyer shipped it. */
-export const recordReturnReceivedSchema = z.object({
-  returnId: uuidSchema,
-  condition: z.enum(["sellable", "not_sellable"]),
-  note: z.string().trim().max(500, "Note is too long.").optional(),
-});
+export const recordReturnReceivedSchema = z
+  .object(returnConditionFields)
+  .superRefine(requireUnsellableInspectionNote);
 
 /** Payload for an admin recording how a COD buyer was paid back — mirrors `record_cod_refund_payout`'s own checks. */
 export const recordCodRefundPayoutSchema = z.object({

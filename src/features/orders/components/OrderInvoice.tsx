@@ -1,15 +1,17 @@
 import { formatCurrency } from "@/lib/utils/currency";
 import { formatDateTime } from "@/lib/utils/date";
-import { formatAddressCityLine, type Order } from "@/features/orders/types/order.types";
+import { formatAddressCityLine, type Order, type OrderShipment } from "@/features/orders/types/order.types";
 
 export interface OrderInvoiceProps {
   order: Order;
   /** Resolved shop/seller display name, or null — mirrors OrderReceipt's own fallback. */
   shopName: string | null;
-  /** `paymentMethodLabel(activePayment)` — "Cash on Delivery" / "Paid via GCash" / etc. */
+  /** Resolved from the order's recorded method plus any payment record. */
   paymentLabel: string;
   /** Human-readable payment status ("Paid" / "Pending" / "Refunded" / "Failed"). */
   paymentStatusLabel: string;
+  /** Existing seller-entered courier and tracking details, if recorded. */
+  shipment: OrderShipment | null;
 }
 
 /**
@@ -32,6 +34,7 @@ export function OrderInvoice({
   shopName,
   paymentLabel,
   paymentStatusLabel,
+  shipment,
 }: OrderInvoiceProps) {
   const address = order.shippingAddress;
   const cityLine = address ? formatAddressCityLine(address) : "";
@@ -152,6 +155,44 @@ export function OrderInvoice({
           <span className="font-semibold">{paymentLabel}</span>
           <span className="text-gray-600"> · {paymentStatusLabel}</span>
         </p>
+      </div>
+
+      {/* Existing fulfillment details; the invoice displays them without duplicating tracking actions. */}
+      <div className="mt-5 border-t border-gray-300 pt-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600">Delivery information</p>
+        <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+          <div className="flex justify-between gap-2 sm:block">
+            <dt className="text-gray-600">Status</dt>
+            <dd className="font-medium capitalize">{order.status.replaceAll("_", " ")}</dd>
+          </div>
+          {shipment?.courier ? (
+            <div className="flex justify-between gap-2 sm:block">
+              <dt className="text-gray-600">Courier</dt>
+              <dd className="font-medium">{shipment.courier}</dd>
+            </div>
+          ) : null}
+          {shipment?.trackingNumber ? (
+            <div className="flex justify-between gap-2 sm:block">
+              <dt className="text-gray-600">Tracking number</dt>
+              <dd className="font-medium">{shipment.trackingNumber}</dd>
+            </div>
+          ) : null}
+          {order.shippedAt ? (
+            <div className="flex justify-between gap-2 sm:block">
+              <dt className="text-gray-600">Shipped</dt>
+              <dd>{formatDateTime(order.shippedAt)}</dd>
+            </div>
+          ) : null}
+          {order.deliveredAt ? (
+            <div className="flex justify-between gap-2 sm:block">
+              <dt className="text-gray-600">Delivered</dt>
+              <dd>{formatDateTime(order.deliveredAt)}</dd>
+            </div>
+          ) : null}
+          {!shipment?.courier && !shipment?.trackingNumber && !order.shippedAt && !order.deliveredAt ? (
+            <p className="text-gray-600">No shipment details recorded yet.</p>
+          ) : null}
+        </dl>
       </div>
 
       <p className="mt-6 border-t border-gray-200 pt-3 text-center text-[10px] leading-relaxed text-gray-500">

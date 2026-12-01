@@ -3,6 +3,7 @@ import {
   Boxes,
   CreditCard,
   LayoutGrid,
+  ListChecks,
   Package,
   Plus,
   Settings,
@@ -34,6 +35,7 @@ export const SELLER_NAV_GROUPS: readonly PortalNavGroup[] = [
     label: "Catalog",
     items: [
       { href: ROUTES.sellerProducts, label: "Products", icon: Package },
+      { href: ROUTES.sellerPriceList, label: "Price List", icon: ListChecks },
       { href: ROUTES.sellerInventory, label: "Inventory", icon: Boxes },
       { href: ROUTES.sellerShop, label: "My Shop", icon: Store },
     ],

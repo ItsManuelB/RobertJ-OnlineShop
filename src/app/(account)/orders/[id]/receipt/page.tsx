@@ -60,7 +60,7 @@ export default async function OrderReceiptPage({ params }: OrderReceiptPageProps
         <OrderReceipt
           order={order}
           shopName={shopName}
-          paymentLabel={paymentMethodLabel(activePayment)}
+          paymentLabel={paymentMethodLabel(order.paymentMethod, activePayment)}
         />
       </div>
     </div>

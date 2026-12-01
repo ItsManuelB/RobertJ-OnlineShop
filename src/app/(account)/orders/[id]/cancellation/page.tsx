@@ -107,7 +107,7 @@ export default async function OrderCancellationPage({ params }: OrderCancellatio
         </div>
         <div className="flex items-center justify-between p-4 text-sm">
           <span className="text-rj-gray-600">Payment method</span>
-          <span className="font-semibold text-rj-black">{paymentMethodLabel(activePayment)}</span>
+          <span className="font-semibold text-rj-black">{paymentMethodLabel(order.paymentMethod, activePayment)}</span>
         </div>
         <div className="flex items-center justify-between p-4 text-sm">
           <span className="text-rj-gray-600">Order ID</span>

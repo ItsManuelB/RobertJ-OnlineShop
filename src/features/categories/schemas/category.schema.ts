@@ -1,8 +1,15 @@
 import { z } from "zod";
 
+import { cleanCategoryName } from "../utils/category-name";
+
+const categoryNameSchema = z
+  .string()
+  .transform(cleanCategoryName)
+  .pipe(z.string().min(1, "Name is required.").max(80));
+
 /** Payload for creating a category. `slug` is always server-derived from `name` (see `queries.createCategory`). */
 export const createCategorySchema = z.object({
-  name: z.string().trim().min(1, "Name is required.").max(80),
+  name: categoryNameSchema,
   description: z.string().trim().max(500).optional(),
   imageUrl: z
     .string()
@@ -17,7 +24,7 @@ export const createCategorySchema = z.object({
 /** Payload for editing a category. */
 export const updateCategorySchema = z.object({
   id: z.uuid(),
-  name: z.string().trim().min(1, "Name is required.").max(80),
+  name: categoryNameSchema,
   description: z.string().trim().max(500).optional(),
   imageUrl: z
     .string()

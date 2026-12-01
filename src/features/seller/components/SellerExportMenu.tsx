@@ -83,7 +83,7 @@ export function SellerExportMenu({ filters, sections, pdfHref }: SellerExportMen
             className={ITEM}
             onClick={() => setMenuOpen(false)}
           >
-            Open PDF
+            Open print view
           </a>
         </div>
       ) : null}

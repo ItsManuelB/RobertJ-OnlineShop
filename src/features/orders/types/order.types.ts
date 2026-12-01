@@ -71,6 +71,14 @@ export interface OrderShipment {
   packedAt: string | null;
 }
 
+/** Immutable seller/admin delivery proof, separate from buyer receipt confirmation. */
+export interface OrderDeliveryProof {
+  orderId: string;
+  recipientName: string;
+  recordedBy: string | null;
+  recordedAt: string;
+}
+
 /** What the dashboard Shipped tab shows per order: courier, tracking and whole days since it shipped. */
 export interface ShippedOrderInfo {
   courier: string | null;

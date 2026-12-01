@@ -23,6 +23,7 @@ export const DATABASE_TABLES = {
   ORDER_ITEMS: "order_items",
   ORDER_MESSAGES: "order_messages",
   ORDER_SHIPMENTS: "order_shipments",
+  ORDER_DELIVERY_PROOFS: "order_delivery_proofs",
   PAYMENTS: "payments",
   SHOPS: "shops",
   SHOP_USERS: "shop_users",

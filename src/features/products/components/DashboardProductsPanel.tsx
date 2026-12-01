@@ -141,6 +141,7 @@ export async function DashboardProductsPanel({
         products={items}
         categories={categories}
         shops={shops}
+        filterShopId={parsed.data.shopId ?? null}
         isAdmin={isAdmin}
         variants={variants}
         variantStock={variantStock}

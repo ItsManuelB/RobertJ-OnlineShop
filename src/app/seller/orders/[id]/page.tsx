@@ -14,6 +14,7 @@ import { OrderItemsList } from "@/features/orders/components/OrderItemsList";
 import { OrderStatusControl } from "@/features/orders/components/OrderStatusControl";
 import { OrderSummary } from "@/features/orders/components/OrderSummary";
 import { OrderTimeline } from "@/features/orders/components/OrderTimeline";
+import { DeliveryProofCard } from "@/features/orders/components/DeliveryProofCard";
 import { PaymentStatusBadge } from "@/features/orders/components/PaymentStatusBadge";
 import { ShippingAddressCard } from "@/features/orders/components/ShippingAddressCard";
 import { MarkCodCollectedButton } from "@/features/payments/components/MarkCodCollectedButton";
@@ -24,6 +25,7 @@ import { RespondToReturnPanel } from "@/features/returns/components/RespondToRet
 import { OrderMessageButton } from "@/features/messages";
 import {
   getDashboardOrder,
+  getOrderDeliveryProof,
   getOwnShopId,
   getReturnEvidenceSignedUrl,
   getReturnRequestForOrder,
@@ -69,6 +71,9 @@ export default async function SellerOrderDetailPage({ params, searchParams }: Se
     order.paymentStatus !== "paid" && (await hasXenditPaymentAttempt(order.id));
 
   const returnRequest = await getReturnRequestForOrder(order.id).catch(() => null);
+  const deliveryProof = order.status === "delivered"
+    ? await getOrderDeliveryProof(order.id).catch(() => null)
+    : null;
   const returnEvidenceUrl = returnRequest?.evidencePath
     ? await getReturnEvidenceSignedUrl(returnRequest.evidencePath).catch(() => null)
     : null;
@@ -114,6 +119,13 @@ export default async function SellerOrderDetailPage({ params, searchParams }: Se
           processingAt={order.processingAt}
           shippedAt={order.shippedAt}
           deliveredAt={order.deliveredAt}
+        />
+        <DeliveryProofCard
+          orderId={order.id}
+          delivered={order.status === "delivered"}
+          proof={deliveryProof}
+          canRecord
+          themed
         />
         <OrderCancellationSection
           orderId={order.id}

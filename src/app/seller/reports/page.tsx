@@ -120,7 +120,12 @@ export default async function SellerReportsPage({ searchParams }: SellerReportsP
     }
     return `${ROUTES.sellerReports}?${query.toString()}`;
   };
-  const printQuery = new URLSearchParams({ from, to, ...(interval !== "auto" ? { interval } : {}) }).toString();
+  const printQuery = new URLSearchParams({
+    from,
+    to,
+    ...(interval !== "auto" ? { interval } : {}),
+    ...(sort !== "units" ? { topSort: sort } : {}),
+  }).toString();
   const intervalHrefs: Record<TrendIntervalChoice, string> = {
     auto: hrefWith({ interval: null }),
     day: hrefWith({ interval: "day" }),
