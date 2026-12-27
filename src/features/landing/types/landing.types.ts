@@ -46,7 +46,7 @@ export interface LandingStat {
    */
   source: "live" | "placeholder";
   /** Which live count feeds this stat. Required when `source` is `live`. */
-  metric?: "sellerCount" | "productCount" | "buyerCount" | "fulfilledOrderCount";
+  metric?: "shopCount" | "productCount" | "buyerCount" | "fulfilledOrderCount";
 }
 
 /**

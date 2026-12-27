@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Read this first.** This is the technical specification for RoberJ Online Shop. It describes the **target architecture** (per the Software Architecture Document, the authoritative business spec) and honestly documents where the **current code** differs.
 >
-> - Business context & scope → **[README.md](./README.md)**
+> - Business context & scope → **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)**
 > - AI/developer working agreement → **[CLAUDE.md](./CLAUDE.md)**
 > - *Why* each choice below was made → **[DECISIONS.md](./DECISIONS.md)** (ADR log)
 > - Per-module ownership (pages/components/actions/tables) → **[MODULES.md](./MODULES.md)**
@@ -218,7 +218,7 @@ erDiagram
 ## Current Database Mapping (Target vs Current)
 
 > [!NOTE]
-> **The canonical Target-vs-Current mapping (roles, `shops`, `inventory`, `payments`, `recommendation_rules`, `reports`, cart) lives in one place: [README.md → Implementation Status](./README.md#implementation-status-target-vs-current).** This section does not restate it — it documents what the *current* schema actually contains, which the mapping table doesn't cover.
+> **The canonical Target-vs-Current mapping (roles, `shops`, `inventory`, `payments`, `recommendation_rules`, `reports`, cart) lives in one place: [PROJECT-GUIDE.md → Implementation Status](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current).** This section does not restate it — it documents what the *current* schema actually contains, which the mapping table doesn't cover.
 
 The live schema (see `supabase/migrations/*.sql` and `src/lib/supabase/database.types.ts`) implements a reviewed subset. Roles are an enum on `profiles`; "shops" are currently **seller accounts**.
 
@@ -362,7 +362,7 @@ flowchart TD
 | **DEFINER helpers** | SQL functions | `current_user_role()`, `is_admin()` — called inside RLS to avoid recursion on `profiles`. |
 | **RLS** | `supabase/migrations/*.sql` | **Primary** authorization boundary: per-operation, per-role policies on every table. |
 
-**Role mapping:** for the full SAD-role ↔ code-role mapping, see [README.md → Implementation Status](./README.md#implementation-status-target-vs-current). The one RBAC-specific fact not covered there: `DASHBOARD_ROLES` (`src/constants/roles.ts`) grants dashboard access to `seller` and `admin` only — `buyer` and unauthenticated visitors never reach `/dashboard`.
+**Role mapping:** for the full SAD-role ↔ code-role mapping, see [PROJECT-GUIDE.md → Implementation Status](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current). The one RBAC-specific fact not covered there: `DASHBOARD_ROLES` (`src/constants/roles.ts`) grants dashboard access to `seller` and `admin` only — `buyer` and unauthenticated visitors never reach `/dashboard`.
 
 **RLS highlights (current):**
 
@@ -612,7 +612,7 @@ The code converges toward the SAD **without breaking the build at any step**. Re
 
 ### Related documents
 
-- 🧭 **[README.md](./README.md)** — business overview, scope, roadmap, repository map.
+- 🧭 **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)** — business overview, scope, roadmap, repository map.
 - 🤖 **[CLAUDE.md](./CLAUDE.md)** — coding standards, workflow, non-negotiables, Definition of Done.
 - 📜 **[DECISIONS.md](./DECISIONS.md)** — architecture decision records (ADRs) behind this design.
 - 🗂️ **[MODULES.md](./MODULES.md)** — per-module ownership, status, and files.

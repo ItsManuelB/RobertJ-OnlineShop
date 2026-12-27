@@ -18,8 +18,8 @@ const VALUES = [
     description: "Checkout once, even when items come from different sibling shops.",
   },
   {
-    title: "Manually verified payments",
-    description: "Cash on delivery or QR receipt uploads, checked by a human before an order ships.",
+    title: "Cash on Delivery",
+    description: "Pay when your order arrives, and follow it from your account until then.",
   },
 ] as const;
 

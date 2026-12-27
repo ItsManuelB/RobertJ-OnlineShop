@@ -77,7 +77,7 @@ const SHIPPING = {
 async function main() {
   // --- 0. Set up a dedicated, clearly-named test buyer -------------------
   const email = `e2e-purchase-test-${Date.now()}@example.invalid`;
-  const password = "TestPass123!E2E";
+  const password = randomUUID();
   const { data: created, error: createErr } = await admin.auth.admin.createUser({
     email,
     password,

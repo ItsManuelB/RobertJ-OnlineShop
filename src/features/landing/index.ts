@@ -6,6 +6,7 @@
 // (src/components/layout) — see ARCHITECTURE.md. LandingNavbar/LandingFooter
 // were retired, not exported here.
 export { AnnouncementBar } from "./components/AnnouncementBar";
+export { getAnnouncements } from "./constants/landing.constants";
 export { Hero } from "./components/Hero";
 export { MarqueeBand } from "./components/MarqueeBand";
 export { FeaturedShops } from "./components/FeaturedShops";

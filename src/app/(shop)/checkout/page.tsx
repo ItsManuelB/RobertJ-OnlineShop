@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { isOnlinePaymentTest } from "@/config/env";
 import { ROUTES } from "@/constants/routes";
 import type { UserRole } from "@/constants/roles";
 import type { CartItem } from "@/features/cart/types/cart.types";
@@ -127,6 +128,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
         initialSelectedAddressId={initialSelectedAddressId}
         initialMethod={preferences?.defaultPaymentMethod ?? undefined}
         buyNowItem={buyNowItem}
+        testPayments={isOnlinePaymentTest()}
       />
     </div>
   );

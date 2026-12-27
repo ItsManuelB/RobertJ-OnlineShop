@@ -88,7 +88,7 @@ async function main() {
   const email = `e2e-activity-feed-test-${Date.now()}@example.invalid`;
   const { data: created, error: createErr } = await admin.auth.admin.createUser({
     email,
-    password: "TestPass123!E2E",
+    password: randomUUID(),
     email_confirm: true,
     user_metadata: { full_name: "E2E Activity Feed Test Buyer" },
   });

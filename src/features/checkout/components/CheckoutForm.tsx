@@ -92,6 +92,8 @@ export interface CheckoutFormProps {
    * ignored entirely — and left untouched, before and after the order.
    */
   buyNowItem?: CartItem;
+  /** Online payments run on a test key, so the payment step says no money is taken. */
+  testPayments: boolean;
 }
 
 /**
@@ -111,6 +113,7 @@ export function CheckoutForm({
   initialSelectedAddressId = null,
   initialMethod,
   buyNowItem,
+  testPayments,
 }: CheckoutFormProps) {
   const router = useRouter();
   const { items, removeMany, selectedIds } = useCart();
@@ -612,6 +615,7 @@ export function CheckoutForm({
             channel={xenditChannel}
             onChannelChange={handleChannelChange}
             channelError={fieldErrors.xenditChannel?.[0]}
+            testPayments={testPayments}
           />
         </div>
 

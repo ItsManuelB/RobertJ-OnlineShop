@@ -16,7 +16,7 @@ const FEATURES: MarketplaceFeature[] = [
     icon: <ShieldCheck className={ICON_CLASS} aria-hidden="true" />,
     title: "Secure & Trusted Checkout",
     description:
-      "Manually verified payments and a straightforward return policy across all shops.",
+      "Cash on Delivery, order tracking and a straightforward return policy across all shops.",
   },
   {
     icon: <Zap className={ICON_CLASS} aria-hidden="true" />,

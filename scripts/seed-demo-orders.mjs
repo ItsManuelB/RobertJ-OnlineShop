@@ -76,7 +76,7 @@ const SHOP2_PRODUCTS = [
 ];
 
 async function makeBuyer(name, email) {
-  const { data: created, error } = await admin.auth.admin.createUser({ email, password: "DemoBuyer123!", email_confirm: true, user_metadata: { full_name: name } });
+  const { data: created, error } = await admin.auth.admin.createUser({ email, password: randomUUID(), email_confirm: true, user_metadata: { full_name: name } });
   if (error) throw new Error(`create buyer ${email}: ${error.message}`);
   await admin.from("profiles").update({ role: "buyer", is_active: true, full_name: name }).eq("id", created.user.id);
   const client = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { autoRefreshToken: false, persistSession: false } });

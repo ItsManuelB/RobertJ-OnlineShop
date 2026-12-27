@@ -95,5 +95,14 @@ export function getServerEnv() {
   return result.data;
 }
 
+/**
+ * True until a live Xendit key is set, so shoppers are told that online
+ * payments take no real money. The notices go away by themselves once
+ * `XENDIT_SECRET_KEY` is a production key.
+ */
+export function isOnlinePaymentTest(): boolean {
+  return !getServerEnv().XENDIT_SECRET_KEY?.startsWith("xnd_production_");
+}
+
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

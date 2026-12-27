@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { CHECKOUT_COPY } from "@/features/checkout/constants/checkout.constants";
 import type { XenditChannel } from "@/features/checkout/schemas/checkout.schema";
 import type { PaymentMethod } from "@/features/checkout/types/checkout.types";
+import { TestPaymentNotice } from "@/features/payments/components/TestPaymentNotice";
 import { cn } from "@/lib/utils/cn";
 
 // The Stripe/card spike (ADR-014) and the QR/manual-verification flow have
@@ -37,12 +38,15 @@ export function PaymentMethodCard({
   channel,
   onChannelChange,
   channelError,
+  testPayments,
 }: {
   method: PaymentMethod;
   onChange: (method: PaymentMethod) => void;
   channel: XenditChannel | null;
   onChannelChange: (channel: XenditChannel) => void;
   channelError?: string;
+  /** Online payments run on a test key — see `isOnlinePaymentTest`. */
+  testPayments: boolean;
 }) {
   const selectedOption = METHODS.find((option) => option.value === method);
 
@@ -87,6 +91,12 @@ export function PaymentMethodCard({
 
       {selectedOption ? (
         <p className="mt-2 text-xs text-rj-gray-600">{selectedOption.description}</p>
+      ) : null}
+
+      {method === "xendit" && testPayments ? (
+        <div className="mt-3">
+          <TestPaymentNotice />
+        </div>
       ) : null}
 
       {method === "xendit" ? (

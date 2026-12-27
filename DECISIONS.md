@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Read this first.** This is the permanent decision log for RoberJ Online Shop. Each record captures a choice that shaped the architecture: why it was made, what alternatives were rejected, and what would justify revisiting it. Decisions here **implement** the business spec in the **Software Architecture Document (SAD)** — they never override it.
 >
-> See also: [README.md](./README.md) (business context) · [ARCHITECTURE.md](./ARCHITECTURE.md) (resulting design) · [CLAUDE.md → Decision Priority](./CLAUDE.md#decision-priority) (how to weigh new choices).
+> See also: [PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md) (business context) · [ARCHITECTURE.md](./ARCHITECTURE.md) (resulting design) · [CLAUDE.md → Decision Priority](./CLAUDE.md#decision-priority) (how to weigh new choices).
 
 ## How to read this log
 
@@ -70,7 +70,7 @@ Every decision is a numbered ADR with a fixed shape: **Context → Problem → O
 **Consequences:**
 - Simpler onboarding/authorization model: shop membership is fixed and known, not self-service vendor signup.
 - No vendor-approval workflow, marketplace fees, or multi-tenant billing needed.
-- Explicitly ruled out of scope in the SAD and reiterated in [README.md → Out of Scope](./README.md#out-of-scope).
+- Explicitly ruled out of scope in the SAD and reiterated in [PROJECT-GUIDE.md → Out of Scope](./docs/PROJECT-GUIDE.md#out-of-scope).
 
 **Future Revisit:** If the business expands beyond the three shops, this decision must be revisited before onboarding a fourth seller — it affects RBAC, the (target) `shops`/`shop_users` model, and reporting.
 
@@ -240,7 +240,7 @@ Every decision is a numbered ADR with a fixed shape: **Context → Problem → O
 - Payment confirmation has a human-in-the-loop step and corresponding `pending → paid` transition, owned by staff (seller of the order, or admin — not automated).
 - Receipt images live in Supabase Storage with the access policy this ADR specified: buyer can upload/view own; shop owner/admin can view; no public access.
 
-**Future Revisit:** If transaction volume outgrows manual verification, revisit — but this is explicitly **out of scope** for the current capstone (see [README.md → Future Enhancements](./README.md#future-enhancements)). See also **ADR-014** for the (now-retired) Stripe spike, which was never this decision.
+**Future Revisit:** If transaction volume outgrows manual verification, revisit — but this is explicitly **out of scope** for the current capstone (see [PROJECT-GUIDE.md → Future Enhancements](./docs/PROJECT-GUIDE.md#future-enhancements)). See also **ADR-014** for the (now-retired) Stripe spike, which was never this decision.
 
 ---
 
@@ -281,7 +281,7 @@ Every decision is a numbered ADR with a fixed shape: **Context → Problem → O
 2. **Feature-first**: each domain owns a self-contained folder (`src/features/<name>/{actions,components,hooks,schemas,types,constants}`), with a thin shared layer (`src/components`, `src/lib`) for cross-cutting UI and utilities.
 3. A monorepo with separate packages per domain.
 
-**Decision:** Option 2. See the full anatomy in [README.md → Folder Structure](./README.md#folder-structure) and boundary rules in [ARCHITECTURE.md → Folder Architecture](./ARCHITECTURE.md#folder-architecture).
+**Decision:** Option 2. See the full anatomy in [PROJECT-GUIDE.md → Folder Structure](./docs/PROJECT-GUIDE.md#folder-structure) and boundary rules in [ARCHITECTURE.md → Folder Architecture](./ARCHITECTURE.md#folder-architecture).
 
 **Consequences:**
 - New contributors (and AI assistants) can scope a task to one `features/<name>/` folder with high confidence.
@@ -471,7 +471,7 @@ Original decision: Option 2. The Stripe code stayed in the repo (real, working c
 
 **Status:** ✅ Accepted
 
-**Context:** The original capstone scope ([README.md → Future Enhancements](./README.md#future-enhancements)) explicitly deferred product reviews/ratings, wishlists, and realtime notifications, pending explicit approval — kept out to keep the initial build focused on the core three-shop purchase journey. A subsequent buyer/guest UX audit (browse → cart → checkout → COD/QR → fulfilment) found that journey complete, and identified these three specific buyer-trust and convenience features as high-value, low-complexity additions that require none of the infrastructure the SAD actually excludes (no payment gateway, no courier API, no messaging system, no realtime subsystem).
+**Context:** The original capstone scope ([PROJECT-GUIDE.md → Future Enhancements](./docs/PROJECT-GUIDE.md#future-enhancements)) explicitly deferred product reviews/ratings, wishlists, and realtime notifications, pending explicit approval — kept out to keep the initial build focused on the core three-shop purchase journey. A subsequent buyer/guest UX audit (browse → cart → checkout → COD/QR → fulfilment) found that journey complete, and identified these three specific buyer-trust and convenience features as high-value, low-complexity additions that require none of the infrastructure the SAD actually excludes (no payment gateway, no courier API, no messaging system, no realtime subsystem).
 
 **Problem:** Should RoberJ add wishlist, reviews/ratings, and a notification mechanism — and if so, in a form that doesn't compromise the project's curated three-shop scope or the hardened invariants in `create_order`, `verify_payment`, `submit_qr_payment`, and the order-status trigger chain?
 
@@ -493,7 +493,7 @@ Original decision: Option 2. The Stripe code stayed in the repo (real, working c
 - The activity feed cannot represent "confirmed" or "processing" as discrete events, because no column captures those transitions (`orders` only stamps `paid_at`/`shipped_at`/`delivered_at`/`cancelled_at`). This is an accepted, documented limitation, not an oversight.
 - Wishlist introduces the first plain-RLS (non-RPC-gated) user-owned write path in this schema. Future user-owned-data features should default to this lighter pattern only when no cross-entity invariant is at stake, and to the RPC pattern otherwise.
 - The new `shops` public-read policy is additive only; existing `is_shop_member(id) OR is_admin()` read/write policies on `shops` are untouched, and inactive shops remain invisible to `anon`/`authenticated`.
-- [README.md → Future Enhancements](./README.md#future-enhancements) is updated accordingly — "Product reviews and ratings" and "wishlists" are removed from the deferred list; "Realtime notifications" remains deferred, since what's built here is explicitly not that.
+- [PROJECT-GUIDE.md → Future Enhancements](./docs/PROJECT-GUIDE.md#future-enhancements) is updated accordingly — "Product reviews and ratings" and "wishlists" are removed from the deferred list; "Realtime notifications" remains deferred, since what's built here is explicitly not that.
 
 **Future Revisit:** If review volume or spam becomes a problem, revisit rate-limiting `submit_review` via the existing `check_rate_limit` RPC/`rate_limit_hits` table (already used elsewhere), or a lightweight moderation flag — deliberately not built now. If buyers need an unread badge or push delivery for the activity feed, revisit the optional `profiles.activity_last_seen_at` column path raised during the improvement-phase audit — deliberately deferred to keep v1 a zero-schema-change feature. If `products.shop_id` is later fully backfilled (closing TD-1), the shop-identity joins added here should switch from the `shop_users` bridge to `products.shop_id` directly.
 
@@ -669,7 +669,7 @@ Original decision: Option 2. The Stripe code stayed in the repo (real, working c
 
 **Status:** ✅ Accepted
 
-**Context:** The order-detail pages had no way for a buyer to reach the seller about a specific order — `SellerShopRow` even documented the absence ("no messaging feature exists in this app"). The notifications feature is a read-only *derived* activity feed, not a messaging channel. Realtime/push/email notifications are explicitly a Future Enhancement (out of scope — see [README.md → Future Enhancements](./README.md#future-enhancements)).
+**Context:** The order-detail pages had no way for a buyer to reach the seller about a specific order — `SellerShopRow` even documented the absence ("no messaging feature exists in this app"). The notifications feature is a read-only *derived* activity feed, not a messaging channel. Realtime/push/email notifications are explicitly a Future Enhancement (out of scope — see [PROJECT-GUIDE.md → Future Enhancements](./docs/PROJECT-GUIDE.md#future-enhancements)).
 
 **Problem:** Provide a buyer↔seller conversation scoped to one order, usable by a shared shop (RobertJ's model allows several sellers per shop — Shop One has three members across 103 orders), without introducing realtime infrastructure.
 

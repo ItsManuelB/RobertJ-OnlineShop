@@ -1,56 +1,8 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { ROUTES } from "@/constants/routes";
-import { siteConfig } from "@/config/site";
 import { getPlatformSettings } from "@/lib/supabase/queries";
-
-/*
- * Instagram / Facebook / TikTok have no Lucide glyphs in this version, so they
- * are the documented exception to the "use Lucide" rule and ship as inline SVGs
- * copied from the approved design.
- */
-const SOCIALS: { label: string; icon: ReactNode }[] = [
-  {
-    label: "Instagram",
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" strokeWidth="2" />
-        <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" stroke="currentColor" strokeWidth="2" />
-        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
-      </svg>
-    ),
-  },
-  {
-    label: "Facebook",
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    label: "TikTok",
-    icon: (
-      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M9 12a4 4 0 104 4V4a5 5 0 005 5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-];
 
 const TRUST_BADGES = ["Verified Sellers", "Buyer Protected", "Secure Payments"];
 
@@ -61,22 +13,25 @@ const TRUST_BADGES = ["Verified Sellers", "Buyer Protected", "Secure Payments"];
  * rather than pointed at a placeholder — see ARCHITECTURE.md Technical Debt
  * Register for what's tracked to add back once those pages exist.
  */
-/** Admin-editable contact details; falls back to `siteConfig` so a settings outage never breaks the footer. */
+/**
+ * Admin-editable contact details. The email link is left out until a real
+ * address is saved in Admin › Settings, so nobody writes to a placeholder.
+ */
 async function loadSupportContact() {
   try {
     const settings = await getPlatformSettings();
     if (settings) {
       return {
-        email: settings.supportEmail,
+        email: settings.supportEmail.endsWith(".example") ? null : settings.supportEmail,
         phone: settings.supportPhone,
         address: settings.businessAddress,
         hours: settings.businessHours,
       };
     }
   } catch {
-    // fall through to the static default
+    // fall through: the footer still shows, without contact details
   }
-  return { email: siteConfig.supportEmail, phone: null, address: null, hours: null };
+  return { email: null, phone: null, address: null, hours: null };
 }
 
 export async function SiteFooter() {
@@ -98,18 +53,6 @@ export async function SiteFooter() {
               shoppers. Verified sellers, quality products, one seamless
               experience.
             </p>
-            <div className="mb-8 flex gap-3">
-              {SOCIALS.map((social) => (
-                <a
-                  key={social.label}
-                  href="#"
-                  aria-label={social.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-rj-gray-800 text-rj-gray-600 transition-all hover:border-rj-red hover:text-rj-red"
-                >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
             <div className="flex flex-wrap items-center gap-3">
               {TRUST_BADGES.map((badge) => (
                 <div
@@ -170,14 +113,16 @@ export async function SiteFooter() {
               Help
             </h4>
             <ul className="space-y-3">
-              <li>
-                <a
-                  href={`mailto:${support.email}`}
-                  className="text-[13px] text-rj-gray-400 transition-colors hover:text-rj-white"
-                >
-                  Contact Support
-                </a>
-              </li>
+              {support.email ? (
+                <li>
+                  <a
+                    href={`mailto:${support.email}`}
+                    className="text-[13px] text-rj-gray-400 transition-colors hover:text-rj-white"
+                  >
+                    Contact Support
+                  </a>
+                </li>
+              ) : null}
               {support.phone ? (
                 <li>
                   <a

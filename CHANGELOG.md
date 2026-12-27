@@ -7,6 +7,14 @@ All notable changes to RoberJ Online Shop are documented here, newest first. For
 
 ## [Unreleased]
 
+### Changed (Honest storefront)
+
+- **Test payments:** while `XENDIT_SECRET_KEY` is not a live key, the home page bar, checkout and the finish-payment page say online payments are in test mode and take no money. The notices go away by themselves with a live key (`isOnlinePaymentTest` in `src/config/env.ts`).
+- **Home page:** removed the made-up "Saved 2,840", "Linen Co-ords ★★★★★" and "Autumn Linen Edit, from ₱1,200". Every number is now an exact live count, without a "+".
+- **Shop count:** counts active shops, not seller accounts, so it matches the Featured Shops section.
+- **Footer:** removed social icons that linked nowhere. "Contact Support" stays hidden until a real address is saved in Admin › Settings.
+- **Wording:** the browser tab name is "RobertJ Shop", and "manually verified payments" is gone, because that flow was retired.
+
 ### Changed (Email redesign)
 
 - Every email the app sends now uses one shared layout in the shop's emerald brand, with the real logo, a status badge, a highlighted box for the date that matters, a centred button and a footer that says why the email was sent and links to the email settings. It fits phones down to 320px wide.
@@ -305,7 +313,7 @@ All notable changes to RoberJ Online Shop are documented here, newest first. For
 - `recommendation_rules` table not yet implemented (Guided Product Selection — Phase 9).
 - No automated test runner (see `DECISIONS.md` → ADR-015).
 
-Full current-vs-target status: [README.md → Implementation Status](./README.md#implementation-status-target-vs-current) · [ARCHITECTURE.md → Technical Debt Register](./ARCHITECTURE.md#technical-debt-register).
+Full current-vs-target status: [PROJECT-GUIDE.md → Implementation Status](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current) · [ARCHITECTURE.md → Technical Debt Register](./ARCHITECTURE.md#technical-debt-register).
 
 ---
 
@@ -460,6 +468,6 @@ See [DECISIONS.md → ADR-019](./DECISIONS.md#adr-019-xendit-online-payment-gcas
 
 ### Related documents
 
-- 🧭 **[README.md](./README.md)** — current status and roadmap.
+- 🧭 **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)** — current status and roadmap.
 - 📐 **[ARCHITECTURE.md](./ARCHITECTURE.md)** — migration notes and technical debt register.
 - 📜 **[DECISIONS.md](./DECISIONS.md)** — the reasoning behind what shipped.

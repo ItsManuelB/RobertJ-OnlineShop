@@ -1,19 +1,19 @@
 import { CATEGORY_FALLBACK_IMAGES } from "@/constants/category-images";
 import type { LandingStat } from "@/features/landing/types/landing.types";
 
-/** Rotating top-bar promos. Pure marketing copy — not modelled in the DB. */
-export const ANNOUNCEMENTS = [
-  "Cash on Delivery or GCash, Maya, and Card  ·  Shop Now →",
-  "One cart across all three shops  ·  Explore the Marketplace →",
-  "Secure checkout with manually verified payments",
-] as const;
+/** Rotating top-bar messages. One of them says so while online payments are in test mode. */
+export const getAnnouncements = (testPayments: boolean) => [
+  "One cart across all three shops",
+  testPayments ? "Online payments are in test mode" : "Cash on Delivery, GCash, Maya or Card",
+  "Track every order from checkout to delivery",
+];
 
 /** Trust-signal strip that scrolls beneath the hero. */
 export const MARQUEE_ITEMS = [
   "New Arrivals Weekly",
   "Three Trusted Sibling Shops",
-  "Cash on Delivery or GCash/Maya/Card",
-  "Manually Verified Payments",
+  "Cash on Delivery",
+  "Order Tracking",
   "One Catalog, Three Shops",
   "Easy Returns",
 ] as const;
@@ -25,9 +25,9 @@ export const MARQUEE_ITEMS = [
  * placeholder is now a real registered-buyer count.
  */
 export const HERO_STATS: LandingStat[] = [
-  { value: 0, suffix: "+", label: "Active Shops", source: "live", metric: "sellerCount" },
-  { value: 0, suffix: "+", label: "Products Listed", source: "live", metric: "productCount" },
-  { value: 0, suffix: "+", label: "Registered Buyers", source: "live", metric: "buyerCount" },
+  { value: 0, label: "Active Shops", source: "live", metric: "shopCount" },
+  { value: 0, label: "Products Listed", source: "live", metric: "productCount" },
+  { value: 0, label: "Registered Buyers", source: "live", metric: "buyerCount" },
 ];
 
 /**
@@ -38,10 +38,10 @@ export const HERO_STATS: LandingStat[] = [
  * shops are real counts too.
  */
 export const ABOUT_STATS: LandingStat[] = [
-  { value: 0, suffix: "+", label: "Verified Shops", source: "live", metric: "sellerCount" },
-  { value: 0, suffix: "+", label: "Products Listed", source: "live", metric: "productCount" },
-  { value: 0, suffix: "+", label: "Orders Fulfilled", source: "live", metric: "fulfilledOrderCount" },
-  { value: 0, suffix: "+", label: "Registered Buyers", source: "live", metric: "buyerCount" },
+  { value: 0, label: "Verified Shops", source: "live", metric: "shopCount" },
+  { value: 0, label: "Products Listed", source: "live", metric: "productCount" },
+  { value: 0, label: "Orders Fulfilled", source: "live", metric: "fulfilledOrderCount" },
+  { value: 0, label: "Registered Buyers", source: "live", metric: "buyerCount" },
 ];
 
 /**

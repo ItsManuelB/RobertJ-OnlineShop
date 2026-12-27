@@ -3,9 +3,9 @@
 > [!IMPORTANT]
 > **Read this first.** This is the authoritative map of module ownership: what each module is for, what it owns, and exactly how built it is. Use it to answer *"where does X live?"* and *"is Y already built?"* before writing code.
 >
-> Business purpose → [README.md → Core Modules](./README.md#core-modules) · Technical design → [ARCHITECTURE.md](./ARCHITECTURE.md) · Why each module is shaped this way → [DECISIONS.md](./DECISIONS.md) · Standards for touching a module → [CLAUDE.md](./CLAUDE.md).
+> Business purpose → [PROJECT-GUIDE.md → Core Modules](./docs/PROJECT-GUIDE.md#core-modules) · Technical design → [ARCHITECTURE.md](./ARCHITECTURE.md) · Why each module is shaped this way → [DECISIONS.md](./DECISIONS.md) · Standards for touching a module → [CLAUDE.md](./CLAUDE.md).
 >
-> For the canonical **Target vs Current** mapping (roles, tables, payments, cart) referenced throughout the rows below, see [README.md → Implementation Status](./README.md#implementation-status-target-vs-current) — it is not repeated per-module here.
+> For the canonical **Target vs Current** mapping (roles, tables, payments, cart) referenced throughout the rows below, see [PROJECT-GUIDE.md → Implementation Status](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current) — it is not repeated per-module here.
 
 **Status legend:** ✅ Completed · 🚧 In Progress · ⏳ Upcoming (stub only)
 
@@ -25,7 +25,7 @@
 | **Database Tables** | `auth.users`/`auth.identities` (Supabase-managed) · `profiles` (via `handle_new_user` trigger, auto-creates a `buyer` profile row; reads Google's and Facebook's differently-named metadata keys). |
 | **Dependencies** | `src/proxy.ts` (session refresh + route gating), `src/constants/routes.ts` (`AUTH_ROUTES`, `PROTECTED_ROUTE_PREFIXES`), `auth-errors.ts` (error mapping, incl. OAuth callback codes). |
 | **Current Status** | ✅ Completed, including Google/Facebook OAuth. Account-matching for OAuth is entirely Supabase Auth's (GoTrue's) own verified-email identity linking — this app never implements its own email-based account matching (see [DECISIONS.md](./DECISIONS.md) for the rationale). Manual linking (Connected Accounts on `/profile`) is the sanctioned fallback for cases automatic linking can't safely cover, e.g. Facebook without a provider-verified email. |
-| **Future Work** | Seller self-upgrade flow — explicitly out of scope today (see [README.md → Out of Scope](./README.md#out-of-scope)). Retroactively merging an already-separate duplicate account's order history into a primary account (created when Facebook auto-linking didn't apply) is a manual admin data-migration operation, not built. |
+| **Future Work** | Seller self-upgrade flow — explicitly out of scope today (see [PROJECT-GUIDE.md → Out of Scope](./docs/PROJECT-GUIDE.md#out-of-scope)). Retroactively merging an already-separate duplicate account's order history into a primary account (created when Facebook auto-linking didn't apply) is a manual admin data-migration operation, not built. |
 
 ---
 
@@ -246,7 +246,7 @@
 | **Database Tables** | `profiles`; reads `orders` (via the Orders module, not duplicated here); `auth.identities` (via Authentication's Supabase Auth wrappers). |
 | **Dependencies** | Authentication (identity, and the OAuth linking primitives Connected Accounts is built on), Orders (`RecentOrdersList` composes the Orders module — does not reimplement it). |
 | **Current Status** | ✅ Completed. |
-| **Future Work** | Saved shipping addresses, wishlists — both explicitly out of scope per `customer-account-architecture-plan.md` and [README.md → Out of Scope](./README.md#out-of-scope) precedent. |
+| **Future Work** | Saved shipping addresses, wishlists — both explicitly out of scope per `customer-account-architecture-plan.md` and [PROJECT-GUIDE.md → Out of Scope](./docs/PROJECT-GUIDE.md#out-of-scope) precedent. |
 
 ---
 
@@ -306,7 +306,7 @@ flowchart LR
 
 ### Related documents
 
-- 🧭 **[README.md](./README.md)** — business overview, scope, roadmap.
+- 🧭 **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)** — business overview, scope, roadmap.
 - 📐 **[ARCHITECTURE.md](./ARCHITECTURE.md)** — technical design, schema, RBAC.
 - 📜 **[DECISIONS.md](./DECISIONS.md)** — why each module is shaped the way it is.
 - 🤖 **[CLAUDE.md](./CLAUDE.md)** — standards for touching any module.

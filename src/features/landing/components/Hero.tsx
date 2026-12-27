@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Heart, Star } from "lucide-react";
+import { ArrowDown, ArrowRight, ShoppingBag } from "lucide-react";
 
 import { ROUTES } from "@/constants/routes";
 import { getMarketplaceStats, resolveStatValue } from "@/lib/supabase/queries";
@@ -9,9 +9,8 @@ import { HERO_STATS } from "@/features/landing/constants/landing.constants";
 
 /**
  * Landing hero. Server-rendered; the entrance uses CSS keyframes (no JS) and the
- * headline stats hydrate as small AnimatedCounter islands. Active Shops and
- * Products Listed use live Supabase counts (falling back to the constant); Happy
- * Buyers is a marketing placeholder.
+ * headline stats hydrate as small AnimatedCounter islands. Every number is a live
+ * count; a count that can't be read is left out.
  */
 export async function Hero() {
   const liveStats = await getMarketplaceStats();
@@ -78,7 +77,7 @@ export async function Hero() {
           >
             <Image
               src="/landing/hero-v2.png"
-              alt="Featured Autumn Linen collection"
+              alt="Model wearing patterned wide-leg pants"
               fill
               sizes="100vw"
               className="object-cover"
@@ -86,10 +85,9 @@ export async function Hero() {
             <div className="absolute inset-0 bg-gradient-to-t from-rj-black/70 via-transparent to-transparent" />
             <div className="absolute inset-x-5 bottom-4">
               <div className="mb-1 text-[10px] font-medium uppercase tracking-widest text-rj-gray-200">
-                Featured Drop
+                New arrivals
               </div>
-              <div className="font-semibold text-rj-white">Autumn Linen Edit</div>
-              <div className="mt-1 text-sm font-bold text-rj-red">From ₱1,200</div>
+              <div className="font-semibold text-rj-white">Fresh pieces from every shop</div>
             </div>
           </div>
 
@@ -135,7 +133,7 @@ export async function Hero() {
             <div className="relative h-[420px] w-80 overflow-hidden rounded-3xl shadow-2xl">
               <Image
                 src="/landing/hero-v2.png"
-                alt="Featured Autumn Linen collection"
+                alt="Model wearing patterned wide-leg pants"
                 fill
                 sizes="320px"
                 className="object-cover"
@@ -143,10 +141,9 @@ export async function Hero() {
               <div className="absolute inset-0 bg-gradient-to-t from-rj-black/70 via-transparent to-transparent" />
               <div className="absolute inset-x-5 bottom-5">
                 <div className="mb-1 text-[10px] font-medium uppercase tracking-widest text-rj-gray-200">
-                  Featured Drop
+                  New arrivals
                 </div>
-                <div className="font-semibold text-rj-white">Autumn Linen Edit</div>
-                <div className="mt-1 text-sm font-bold text-rj-red">From ₱1,200</div>
+                <div className="font-semibold text-rj-white">Fresh pieces from every shop</div>
               </div>
             </div>
 
@@ -157,29 +154,24 @@ export async function Hero() {
             >
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-rj-red/15">
-                  <Heart className="h-3 w-3 fill-rj-red text-rj-red" aria-hidden="true" />
+                  <ShoppingBag className="h-3 w-3 text-rj-red" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="text-[9px] leading-none text-rj-gray-400">Saved</div>
-                  <div className="text-xs font-bold text-rj-black">2,840</div>
+                  <div className="text-[9px] leading-none text-rj-gray-600">Every shop</div>
+                  <div className="text-xs font-bold text-rj-black">One cart</div>
                 </div>
               </div>
             </div>
 
-            {/* Floating badge — bottom left */}
+            {/* Floating badge — left, clear of the caption */}
             <div
-              className="absolute -bottom-5 -left-7 rounded-2xl border border-rj-gray-800 bg-rj-black px-4 py-3 shadow-2xl"
+              className="absolute -left-12 bottom-28 rounded-2xl border border-rj-gray-800 bg-rj-black px-4 py-3 shadow-2xl"
               style={{ animation: "float 3s ease-in-out 1.5s infinite" }}
             >
-              <div className="mb-1 text-[9px] uppercase tracking-widest text-rj-gray-600">
-                Trending Now
+              <div className="mb-1 text-[9px] uppercase tracking-widest text-rj-gray-400">
+                Pay on arrival
               </div>
-              <div className="text-xs font-semibold text-rj-white">Linen Co-ords</div>
-              <div className="mt-1 flex items-center gap-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-[9px] w-[9px] fill-rj-gold text-rj-gold" aria-hidden="true" />
-                ))}
-              </div>
+              <div className="text-xs font-semibold text-rj-white">Cash on Delivery</div>
             </div>
           </div>
         </div>

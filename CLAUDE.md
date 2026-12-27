@@ -7,7 +7,7 @@
 >
 > **The line `@AGENTS.md` at the very top is load-bearing.** It imports the Next.js 16 ground rules (this is a modified Next.js; read `node_modules/next/dist/docs/` before writing framework code). **Never remove it and never duplicate its content here.**
 >
-> Before coding, also read **[README.md](./README.md)** (business + scope) and **[ARCHITECTURE.md](./ARCHITECTURE.md)** (technical design). The **Software Architecture Document (SAD)** is the authoritative business spec; when the code disagrees with the SAD on a business rule, the SAD wins — see the [Implementation Status table](./README.md#implementation-status-target-vs-current).
+> Before coding, also read **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)** (business + scope) and **[ARCHITECTURE.md](./ARCHITECTURE.md)** (technical design). The **Software Architecture Document (SAD)** is the authoritative business spec; when the code disagrees with the SAD on a business rule, the SAD wins — see the [Implementation Status table](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current).
 >
 > For deeper context beyond this file: **[MODULES.md](./MODULES.md)** (what exists, per module), **[DECISIONS.md](./DECISIONS.md)** (why it's built this way, as ADRs), **[CONTRIBUTING.md](./CONTRIBUTING.md)** (the PR/review workflow this file's standards feed into).
 
@@ -18,7 +18,7 @@
 Complete **every** box before writing code. Do not skip ahead.
 
 ```text
-□ Read README.md                     (business, scope, roadmap, target-vs-current)
+□ Read docs/PROJECT-GUIDE.md             (business, scope, roadmap, target-vs-current)
 □ Read CLAUDE.md                     (this file — standards & workflow)
 □ Read ARCHITECTURE.md               (system design, schema, RBAC, flows)
 □ Understand the requested module    (purpose + boundaries in the docs)
@@ -38,7 +38,7 @@ Complete **every** box before writing code. Do not skip ahead.
 
 ## AI Development Workflow
 
-1. **Clarify the requirement** against the SAD and README scope. Confirm it is in scope (not in [Out of Scope](./README.md#out-of-scope)).
+1. **Clarify the requirement** against the SAD and Project Guide scope. Confirm it is in scope (not in [Out of Scope](./docs/PROJECT-GUIDE.md#out-of-scope)).
 2. **Locate before creating.** Search for existing components, services, types, actions, and constants to reuse or extend. Reuse beats rewrite.
 3. **Follow the layers.** `Page → Server Action → Service (queries.ts) → Supabase`. Put logic where it belongs (see [Architecture Principles](#architecture-principles)).
 4. **Validate & authorize.** Zod at the boundary; `requireSessionUser` / `requireRole` before mutating; rely on RLS underneath.
@@ -221,7 +221,7 @@ Who decides what, and where it's recorded:
 
 | Question | Authority | Recorded in |
 |---|---|---|
-| Is this business requirement in scope? | The SAD | [README.md → Project Scope](./README.md#project-scope) |
+| Is this business requirement in scope? | The SAD | [PROJECT-GUIDE.md → Project Scope](./docs/PROJECT-GUIDE.md#project-scope) |
 | Why was this architectural approach chosen? | Prior art / precedent | [DECISIONS.md](./DECISIONS.md) (ADR) |
 | What owns this data/behavior? | The module boundary | [MODULES.md](./MODULES.md) |
 | Is this change safe to merge as-is? | Code review, against this file | [CONTRIBUTING.md → Code review expectations](./CONTRIBUTING.md#code-review-expectations) |
@@ -230,7 +230,7 @@ Who decides what, and where it's recorded:
 
 **Ownership model:** modules are owned by their purpose, not by a person — see [MODULES.md](./MODULES.md) for what each module is responsible for and what it may depend on. A change that reaches across a module boundary (per [Module Boundaries](#module-boundaries)) needs a stronger justification in review than one contained within a single module.
 
-**No silent authority.** No single document — including this one — outranks the [Documentation Hierarchy](./README.md#documentation-hierarchy). If a decision genuinely can't be resolved by reading the docs, that's a signal to add or update an ADR in [DECISIONS.md](./DECISIONS.md), not to guess.
+**No silent authority.** No single document — including this one — outranks the [Documentation Hierarchy](./docs/PROJECT-GUIDE.md#documentation-hierarchy). If a decision genuinely can't be resolved by reading the docs, that's a signal to add or update an ADR in [DECISIONS.md](./DECISIONS.md), not to guess.
 
 ---
 
@@ -334,7 +334,7 @@ The code is **converging toward the SAD**. When you close a gap:
 
 - Follow the ordered strategy in [ARCHITECTURE.md → Architecture Evolution Strategy](./ARCHITECTURE.md#architecture-evolution-strategy).
 - Keep every intermediate state **building and type-checking**.
-- Update the [Implementation Status table](./README.md#implementation-status-target-vs-current) and [Technical Debt Register](./ARCHITECTURE.md#technical-debt-register) in the same change.
+- Update the [Implementation Status table](./docs/PROJECT-GUIDE.md#implementation-status-target-vs-current) and [Technical Debt Register](./ARCHITECTURE.md#technical-debt-register) in the same change.
 - Retire spikes deliberately — e.g. remove Stripe artifacts when the target **COD + QR + manual verification** path lands. Do not expand the Stripe spike as if it were sanctioned scope.
 
 ---
@@ -365,7 +365,7 @@ The code is **converging toward the SAD**. When you close a gap:
 
 For AI assistants operating in this repo:
 
-- **Ground every task** in README + ARCHITECTURE + CLAUDE before proposing code; cite the specific rule/section you're following.
+- **Ground every task** in PROJECT-GUIDE + ARCHITECTURE + CLAUDE before proposing code; cite the specific rule/section you're following.
 - **Prefer targeted searches** (barrels, `queries.ts`, `constants/*`) over broad guesses; confirm a thing exists before importing it.
 - **Name the layer** you're editing (page / action / service / component) and keep the change within that layer.
 - **Surface divergence explicitly.** If the SAD and code disagree, state it, follow the SAD for business rules, and note the debt.
@@ -377,7 +377,7 @@ For AI assistants operating in this repo:
 
 ### Related documents
 
-- 🧭 **[README.md](./README.md)** — business overview, scope, roadmap, repository map.
+- 🧭 **[PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md)** — business overview, scope, roadmap, repository map.
 - 📐 **[ARCHITECTURE.md](./ARCHITECTURE.md)** — system design, schema, RBAC, sequence diagrams.
 - 📜 **[DECISIONS.md](./DECISIONS.md)** — architecture decision records (ADRs).
 - 🗂️ **[MODULES.md](./MODULES.md)** — per-module ownership, status, and files.

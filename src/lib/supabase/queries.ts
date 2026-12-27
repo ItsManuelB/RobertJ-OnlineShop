@@ -2669,8 +2669,8 @@ export async function resolveFilterableAttributes(categoryId: string): Promise<P
  * reviews / analytics data exist.
  */
 export interface MarketplaceStats {
-  /** Count of `profiles` with role `seller`. */
-  sellerCount: number | null;
+  /** Count of active `shops`: the same shops the Featured Shops section lists. A shop can have several sellers. */
+  shopCount: number | null;
   /** Count of `products` with status `active`. */
   productCount: number | null;
   /** Count of `profiles` with role `buyer`. */
@@ -2695,7 +2695,7 @@ export interface MarketplaceStats {
  */
 export const getMarketplaceStats = cache(async (): Promise<MarketplaceStats> => {
   const empty: MarketplaceStats = {
-    sellerCount: null,
+    shopCount: null,
     productCount: null,
     buyerCount: null,
     fulfilledOrderCount: null,
@@ -2703,12 +2703,17 @@ export const getMarketplaceStats = cache(async (): Promise<MarketplaceStats> => 
 
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("get_marketplace_stats");
+    const [{ data, error }, shopCount] = await Promise.all([
+      supabase.rpc("get_marketplace_stats"),
+      listShops()
+        .then((shops) => shops.filter((shop) => shop.active).length)
+        .catch(() => null),
+    ]);
     const row = data?.[0];
-    if (error || !row) return empty;
+    if (error || !row) return { ...empty, shopCount };
 
     return {
-      sellerCount: row.seller_count,
+      shopCount,
       productCount: row.product_count,
       buyerCount: row.buyer_count,
       fulfilledOrderCount: row.fulfilled_order_count,

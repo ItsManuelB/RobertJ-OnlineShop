@@ -1,4 +1,5 @@
-import { AnnouncementBar, BackToTop } from "@/features/landing";
+import { AnnouncementBar, BackToTop, getAnnouncements } from "@/features/landing";
+import { isOnlinePaymentTest } from "@/config/env";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -16,7 +17,7 @@ export default function MarketingLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="flex min-h-full flex-col bg-rj-white font-sans text-rj-black">
-      <AnnouncementBar />
+      <AnnouncementBar messages={getAnnouncements(isOnlinePaymentTest())} />
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

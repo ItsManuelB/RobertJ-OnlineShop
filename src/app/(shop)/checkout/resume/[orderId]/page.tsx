@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { ROUTES } from "@/constants/routes";
 import type { UserRole } from "@/constants/roles";
+import { TestPaymentNotice } from "@/features/payments/components/TestPaymentNotice";
+import { isOnlinePaymentTest } from "@/config/env";
 import { CheckoutResumePanel } from "@/features/checkout/components/CheckoutResumePanel";
 import type { XenditChannel } from "@/features/checkout/schemas/checkout.schema";
 import { PaymentStatusWatcher } from "@/features/payments/components/PaymentStatusWatcher";
@@ -89,6 +91,7 @@ export default async function CheckoutResumePage({ params, searchParams }: Check
             : { orderId: order.id })}
         />
       ) : null}
+      {isOnlinePaymentTest() ? <TestPaymentNotice /> : null}
       <CheckoutResumePanel
         orderId={order.id}
         checkoutGroupId={order.checkoutGroupId}
